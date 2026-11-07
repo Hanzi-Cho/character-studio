@@ -1,5 +1,7 @@
 import { OpenAiInterpreter } from "../src/adapters/OpenAiInterpreter.js";
 import { ChatGptConnection } from "./ChatGptConnection.js";
+import { MetaCommandInterpreter } from "./MetaCommandInterpreter.js";
+import { StudioAiConnection } from "./StudioAiConnection.js";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CharacterStore } from "./store.js";
@@ -22,12 +24,15 @@ const fallback =
         model,
         runtimeDirectory: resolve(root, ".data/ai-runtime"),
       });
-const ai = new ChatGptConnection(
-  new OpenAiInterpreter(fallback, fetch, mode !== "local"),
-  resolve(
-    process.env.SOFTFORM_DATA_DIR ?? resolve(root, ".data"),
-    "ai-registration.json",
+const ai = new StudioAiConnection(
+  new ChatGptConnection(
+    new OpenAiInterpreter(fallback, fetch, mode !== "local"),
+    resolve(
+      process.env.SOFTFORM_DATA_DIR ?? resolve(root, ".data"),
+      "ai-registration.json",
+    ),
   ),
+  new MetaCommandInterpreter(),
 );
 const server = createStudioServer(
   new CharacterService(

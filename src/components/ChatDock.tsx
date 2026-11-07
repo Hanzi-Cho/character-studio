@@ -80,13 +80,17 @@ export function ChatDock({
       )}
       <Composer
         modeLabel={
-          chatMode === "api"
-            ? "OpenAI API"
-            : chatMode === "chatgpt"
-              ? "ChatGPT"
-              : chatMode === "codex"
-                ? "Codex AI"
-                : "예문 체험"
+          chatMode === "shared"
+            ? "공용 AI 체험"
+            : chatMode === "meta"
+              ? "Meta AI · 텍스트"
+              : chatMode === "api"
+                ? "OpenAI API"
+                : chatMode === "chatgpt"
+                  ? "ChatGPT"
+                  : chatMode === "codex"
+                    ? "Codex AI"
+                    : "예문 체험"
         }
         busy={busy}
         disabled={disabled}
@@ -96,14 +100,22 @@ export function ChatDock({
       />
       <p className="composer-note">
         <span>
-          {["api", "chatgpt", "codex"].includes(chatMode)
+          {["api", "chatgpt", "codex", "meta", "shared"].includes(chatMode)
             ? "AI 연결됨"
             : "모델 연결 없음"}
         </span>
         <span className="note-dot">·</span>
-        {["api", "chatgpt", "codex"].includes(chatMode)
-          ? "추천 예문은 로컬 적용, 자유 채팅·첨부 이미지는 AI로 전송돼요."
-          : "추천 예문을 누르거나 그대로 입력해 보세요."}
+        {chatMode === "shared"
+          ? "키 없이 텍스트 편집 · 보내면 요청과 현재 캐릭터를 Meta로 전송해요. 체험 한도가 있어요."
+          : storage === "browser" &&
+              __PUBLIC_AI_URL__ &&
+              !["api", "chatgpt", "codex", "meta"].includes(chatMode)
+            ? "공용 AI 체험 · 자유 채팅을 보내면 요청과 현재 캐릭터를 Meta로 전송해요."
+            : chatMode === "meta"
+              ? "추천 예문은 로컬 적용, 자유 채팅과 현재 캐릭터는 Meta로 전송돼요. 이미지는 지원하지 않아요."
+              : ["api", "chatgpt", "codex"].includes(chatMode)
+                ? "추천 예문은 로컬 적용, 자유 채팅·첨부 이미지는 AI로 전송돼요."
+                : "추천 예문을 누르거나 그대로 입력해 보세요."}
         <span className="desktop-only">
           {" "}
           {storage === "browser"

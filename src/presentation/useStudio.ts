@@ -41,7 +41,18 @@ export function useStudio(gateway: StudioGateway) {
     gateway
       .capabilities?.()
       .then((info) => {
-        if (active) setChatMode(info.chatMode);
+        if (active) {
+          setChatMode(info.chatMode);
+          if (info.chatMode === "shared")
+            setFeedback((previous) =>
+              previous.text === "예문이나 표정을 골라 캐릭터를 바꿔보세요."
+                ? {
+                    text: "원하는 모습을 말로 적어보세요. 키 없이 AI로 편집할 수 있어요.",
+                    error: false,
+                  }
+                : previous,
+            );
+        }
       })
       .catch(() => {});
     gateway

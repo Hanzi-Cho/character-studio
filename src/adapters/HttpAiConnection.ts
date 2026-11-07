@@ -1,4 +1,8 @@
-import type { AiConnection, AiStatus } from "../application/aiConnection.js";
+import type {
+  AiConnection,
+  AiStatus,
+  KeyProvider,
+} from "../application/aiConnection.js";
 export class HttpAiConnection implements AiConnection {
   private async request(path: string, body?: unknown) {
     const response = await fetch(
@@ -18,8 +22,8 @@ export class HttpAiConnection implements AiConnection {
   status(): Promise<AiStatus> {
     return this.request("status");
   }
-  connectKey(key: string): Promise<AiStatus> {
-    return this.request("key", { key });
+  connectKey(key: string, provider: KeyProvider = "openai"): Promise<AiStatus> {
+    return this.request("key", { key, provider });
   }
   selectModel(model: string): Promise<AiStatus> {
     return this.request("model", { model });

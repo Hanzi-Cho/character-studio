@@ -2,6 +2,27 @@ import { build } from "esbuild";
 import { mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { basename } from "node:path";
 const webDemo = process.argv.includes("--web-demo");
+const publicAiConfig = JSON.parse(
+  await readFile("public-ai.config.json", "utf8"),
+);
+const publicAiUrl =
+  process.env.CHARACTER_PUBLIC_AI_URL ?? publicAiConfig.endpoint;
+if (typeof publicAiUrl !== "string")
+  throw new Error("Public AI endpoint must be a string");
+if (publicAiUrl) {
+  const url = new URL(publicAiUrl);
+  const local =
+    url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    (url.protocol !== "https:" && !local)
+  )
+    throw new Error("Public AI must use HTTPS");
+}
 const output = webDemo ? "dist-web" : "dist";
 await mkdir(output, { recursive: true });
 if (webDemo) {
@@ -41,6 +62,7 @@ const result = await build({
   define: {
     "process.env.NODE_ENV": '"production"',
     __WEB_DEMO__: String(webDemo),
+    __PUBLIC_AI_URL__: JSON.stringify(webDemo ? publicAiUrl : ""),
   },
 });
 if (webDemo) {

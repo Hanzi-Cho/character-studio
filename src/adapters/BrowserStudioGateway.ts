@@ -57,7 +57,7 @@ export class BrowserCharacterRepository implements CharacterRepository {
   }
 }
 
-/** Entirely in-browser demo: never requests a backend, AI endpoint or credentials. */
+/** Browser-local state; an injected interpreter may request AI without sharing storage. */
 export class BrowserStudioGateway implements StudioGateway {
   private readonly service: CharacterService;
   constructor(

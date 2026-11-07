@@ -1,4 +1,4 @@
-import type { ChatGptConnection } from "./ChatGptConnection.js";
+import type { LocalAiConnection } from "./StudioAiConnection.js";
 import { ReferenceImagesSchema } from "../src/domain/referenceImages.js";
 import { createServer, type ServerResponse } from "node:http";
 import { readFileSync } from "node:fs";
@@ -23,7 +23,7 @@ export function createStudioServer(
   service: CharacterApplication,
   staticDirectory: string,
   capabilities = { chatMode: "local", model: "" },
-  ai?: ChatGptConnection,
+  ai?: LocalAiConnection,
 ) {
   const clients = new Set<ServerResponse>();
   const unsubscribe = service.subscribe((snapshot) => {
@@ -112,16 +112,16 @@ export function createStudioServer(
             return json(413, { error: "요청이 너무 큽니다." });
         }
         const data = JSON.parse(body);
-        if (pathname === "/api/ai/key")
-          return json(
-            200,
-            await ai.connectKey(
-              z
-                .object({ key: z.string().max(512) })
-                .strict()
-                .parse(data).key,
-            ),
-          );
+        if (pathname === "/api/ai/key") {
+          const input = z
+            .object({
+              key: z.string().max(512),
+              provider: z.enum(["openai", "meta"]).optional(),
+            })
+            .strict()
+            .parse(data);
+          return json(200, await ai.connectKey(input.key, input.provider));
+        }
         if (pathname === "/api/ai/model")
           return json(
             200,

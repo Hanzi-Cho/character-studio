@@ -2,7 +2,7 @@
 
 내 캐릭터를 저장해 두고 표정·옷·장식을 바꾸며 여러 모습으로 꺼내 쓰는 웹 스튜디오입니다. 공개 저장소는 [Hanzi-Cho/character-studio](https://github.com/Hanzi-Cho/character-studio)입니다. 예전 작업명 Softform Studio는 로컬 폴더와 일부 내부 식별자에 남아 있습니다.
 
-브라우저에서 치이카와·우사기 기본 모델을 고르거나 참고 이미지로 단순 3D 초안을 만들고, 하단 채팅으로 편집합니다. React + TypeScript + Three.js를 사용합니다. 웹에서는 **본인 OpenAI API 키**, 로컬에서는 **공식 ChatGPT 로그인 또는 기존 Codex CLI**로 AI를 연결합니다. 여러 편집 명령을 검증한 뒤 한 번에 저장하며 셔츠·날개·왕관 등 9개 장식 유형과 기본 도형을 조합한 새 장식을 지원합니다. 정밀 메시 복원이나 Blender 조형은 아직 지원하지 않습니다.
+브라우저에서 치이카와·우사기 기본 모델을 고르거나 참고 이미지로 단순 3D 초안을 만들고, 하단 채팅으로 편집합니다. React + TypeScript + Three.js를 사용합니다. 웹에서는 **키 없는 공용 Meta 텍스트 체험** 또는 **본인 OpenAI API 키**, 로컬에서는 **공식 ChatGPT 로그인·기존 Codex CLI·본인 API 키**로 편집할 수 있습니다. 여러 편집 명령을 검증한 뒤 한 번에 저장하며 셔츠·날개·왕관 등 9개 장식 유형과 기본 도형을 조합한 새 장식을 지원합니다. 정밀 메시 복원이나 Blender 조형은 아직 지원하지 않습니다.
 
 Codex 없이도 **41개 추천 예문**으로 색상·옷·장식·표정을 바꿀 수 있습니다. 예문마다 편집 명령을 JSON으로 저장해 두었으며 모델 호출 없이 같은 검증·저장·되돌리기 경로를 사용합니다. [예문과 실행 방식](docs/features/offline-command-examples.md) · [사전 직렬화 JSON](src/domain/command-examples.json).
 
@@ -12,13 +12,13 @@ Codex 없이도 **41개 추천 예문**으로 색상·옷·장식·표정을 바
 
 로그인·설치·API 키 없이 접속해 추천 문장의 **바로 적용**을 누르세요. 새로고침은 다른 문장을 무작위로 추천하며 번호는 표시하지 않습니다. PC·모바일 브라우저에서 회전, 표정·옷·장식 편집, 되돌리기, PNG/JSON 저장을 체험할 수 있습니다.
 
-자유 채팅은 상단 **내 AI 연결**에서 본인 OpenAI API 키를 입력해 사용합니다. API 사용료는 본인 계정에 청구됩니다. AI를 연결하지 않으면 예문과 지원 규칙 명령만 처리합니다. 캐릭터와 최근 50개 변경은 **각 방문자의 브라우저**에 저장됩니다. AI 연결 시 자유 입력·현재 캐릭터·선택한 이미지가 OpenAI로 전송되며, 키는 탭 메모리에만 남습니다. 사이트 데이터 삭제 시 작업이 사라지므로 JSON으로 내보내 보관하세요. 최신 브라우저의 WebGL·localStorage·Web Locks가 필요하며, 모바일 실기기 검증은 아직 남아 있습니다.
+공용 체험이 열려 있으면 **API 키나 로그인 없이 하단 채팅에 원하는 모습을 적어 보내세요.** 현재 캐릭터 설정과 문장이 서버를 거쳐 Meta로 전송되며, 운영 기간·사용 한도가 있습니다. 체험이 끝나도 예문을 이용하거나 **내 AI 연결**에서 본인 OpenAI API 키를 사용할 수 있습니다. 이미지 초안은 개인 AI 연결에서 지원합니다. 개인 키 사용료는 본인 계정에 청구되고 키는 탭 메모리에만 남습니다. 캐릭터와 최근 50개 변경은 **각 방문자의 브라우저**에 저장됩니다. 사이트 데이터 삭제 시 작업이 사라지므로 JSON으로 내보내 보관하세요. [공용 AI 운영·데이터·검증](docs/features/public-ai-chat.md).
 
 `pnpm build:web`로 정적 파일을 `dist-web/`에 생성합니다. main 변경 시 GitHub Actions가 테스트 후 이 폴더만 Pages에 게시합니다. `.data`, 서버, 로그인 정보는 배포물에 포함하지 않습니다. [배포 구조](docs/features/github-pages-demo.md).
 
 ![모델 없이 예문으로 셔츠와 날개 적용](docs/evidence/offline-examples/desktop.png)
 
-Meta Model API는 접근 승인 후 연결할 후속 경로입니다. 모델 학습·파인튜닝을 수행하지 않습니다. [실제 AI 구현과 녹화 순서](docs/features/codex-character-editing.md), [문서 교정에 설치한 Humanizer](docs/WRITING.md)를 참고하세요.
+본인 Meta 키를 쓰려면 로컬 실행의 **내 AI 연결 → AI 공급자 → Meta Model API**에서 키와 계정 모델을 선택하세요. 공개 Pages의 공용 Meta는 별도 서버의 운영자 키와 한도를 사용합니다. 두 Meta 경로 모두 텍스트 편집을 지원합니다. [로컬 Meta 지원 범위](docs/features/meta-text-editing.md) · [공용 AI](docs/features/public-ai-chat.md).
 
 ## 내려받아 체험하기 — Codex 불필요
 
@@ -129,7 +129,6 @@ docs/                 아키텍처, 원본 코드 연구, 범위/결정, 검증 
 
 치이카와·우사기는 사용자 지정 비공식 절차적 3D 스터디입니다. 공식 모델 파일을 사용하지 않았고 서비스 출시용 독자 캐릭터 생성기 완성을 의미하지 않습니다.
 
-
 ## 내 AI 연결 · API 키 / ChatGPT 로그인
 
 공개 [웹 데모](https://hanzi-cho.github.io/character-studio/)의 **내 AI 연결 → 내 OpenAI API 키로 연결**에서 자신의 OpenAI API 키를 입력하고 전송·과금 안내에 동의한다. 계정에서 제공하는 모델을 선택한 뒤 채팅을 보낸다. 키는 현재 탭 메모리에만 두고 OpenAI 공식 API로 직접 전송한다. 새로고침/연결 해제 시 제거되며 localStorage, 캐릭터 JSON, 로그에 기록하지 않는다. API 사용료는 본인 계정에 부과되며 ChatGPT 구독과 별도다. 일반 Codex 로그인 토큰이나 auth.json을 복사하지 않는다.
@@ -140,7 +139,7 @@ Codex CLI를 설치하지 않고 로컬 ChatGPT 로그인만 이용하려면 `pn
 
 토큰은 로컬 서버 메모리에만 둔다. 서버 종료 후 재로그인이 필요하며, 재사용할 계정/앱 등록 메타데이터만 `.data/ai-registration.json`에 보관한다. 연결 해제는 원격 renewable session 철회를 시도하고 기기 토큰을 지운다. 원격 철회를 확인하지 못하면 화면 안내에 따라 [ChatGPT 사용량·앱 권한](https://chatgpt.com/settings/usage)에서 해제한다. `.data`는 Git에 포함하지 않는다.
 
-Meta 모델은 아직 연결하지 않았다. 공식 API 접근 권한/호출 규격이 확보되면 `CommandInterpreter` 어댑터를 추가한다. 미확인 모델명·엔드포인트를 작동하는 선택지로 노출하지 않는다.
+Meta는 별도 `CommandInterpreter` 어댑터를 사용합니다. `GET https://api.meta.ai/v1/models`에서 받은 모델명만 선택할 수 있으며 기본 모델을 임의로 정하지 않습니다. 실제 편집은 `POST /v1/chat/completions`의 구조화 출력으로 받아 공통 EditPlan/revision/저장/undo 경로로 적용합니다. 목록 조회 성공은 해당 모델의 텍스트 편집 성공을 보장하지 않으며, 권한·지역·모델 기능·잔여 크레딧은 별도 확인이 필요합니다. Meta 키는 로컬 서버 메모리에만 두고 연결 해제·종료 시 제거합니다. `store: false`는 공급자의 전체 데이터 처리 정책을 앱이 통제한다는 뜻이 아니므로 크레딧 계정의 이용·데이터 정책을 확인하고 민감한 입력은 보내지 마세요. [설정과 남은 검증](docs/features/meta-text-editing.md).
 
 ## 기본 모델과 참고 이미지
 
