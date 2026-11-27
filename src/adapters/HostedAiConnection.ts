@@ -46,8 +46,12 @@ export class HostedAiConnection implements AiConnection, CommandInterpreter {
     for (const controller of this.pending) controller.abort();
     this.pending.clear();
   }
-  private async sharedStatus() {
-    if (this.cached && Date.now() - this.cached.at < 15_000)
+  private async sharedStatus(recheckUnavailable = false) {
+    if (
+      this.cached &&
+      Date.now() - this.cached.at < 15_000 &&
+      (!recheckUnavailable || this.cached.info.available)
+    )
       return this.cached.info;
     let info: NonNullable<AiStatus["shared"]>;
     try {
@@ -110,13 +114,26 @@ export class HostedAiConnection implements AiConnection, CommandInterpreter {
     document: CharacterDocument,
     images: ReferenceImage[] = [],
   ) {
-    if ((await this.personal.status()).mode !== "none" || !this.enabled)
+    const generation = this.generation;
+    const personal = await this.personal.status();
+    if (generation !== this.generation)
+      throw new Error("AI 연결이 바뀌었어요. 편집 요청을 다시 보내 주세요.");
+    if (personal.mode !== "none" || !this.enabled)
       return this.personal.interpret(text, document, images);
     if (images.length)
       throw new Error(
         "공용 AI는 텍스트 편집만 지원해요. 이미지를 빼거나 내 AI 연결에서 이미지 지원 AI를 연결해 주세요.",
       );
-    const generation = this.generation;
+    // Status checks contain no document or prompt. A deliberate retry may
+    // discover a restored service immediately after an unavailable result.
+    const shared = await this.sharedStatus(true);
+    if (generation !== this.generation)
+      throw new Error("AI 연결이 바뀌었어요. 편집 요청을 다시 보내 주세요.");
+    if (!shared.available)
+      throw new Error(
+        shared.message ||
+          "공용 AI를 사용할 수 없어요. 추천 예문을 적용할 수 있어요.",
+      );
     const controller = new AbortController();
     this.pending.add(controller);
     const started = Date.now();
@@ -181,6 +198,7 @@ export class HostedAiConnection implements AiConnection, CommandInterpreter {
         },
       };
     } catch (error) {
+      this.cached = undefined;
       if (generation !== this.generation || controller.signal.aborted)
         throw new Error("공용 AI 요청이 취소되었어요. 모습은 보존했어요.");
       if (

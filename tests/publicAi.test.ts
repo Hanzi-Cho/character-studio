@@ -14,6 +14,7 @@ import { BrowserCharacterRepository } from "../src/adapters/BrowserStudioGateway
 import { CharacterService } from "../src/application/CharacterService.js";
 import { ExampleCommandInterpreter } from "../src/adapters/ExampleCommandInterpreter.js";
 import { DEFAULT_CHARACTER } from "../src/domain/character.js";
+import { COMMAND_EXAMPLES } from "../src/domain/commandExamples.js";
 
 const instant = Date.parse("2026-11-01T00:00:00Z");
 const model = "muse-spark-1.3";
@@ -390,4 +391,75 @@ test("personal AI override, explicit disconnection, late response and image reje
   await ai.disconnect();
   finish!(Response.json({ plan, model }));
   await assert.rejects(pending, /취소|연결이 바뀌어/);
+});
+
+test("unavailable shared AI keeps the prompt local; examples and a user retry survive recovery", async () => {
+  const calls: string[] = [];
+  let online = false;
+  const ai = new HostedAiConnection(
+    new OpenAiInterpreter(new LocalCommandInterpreter()),
+    "https://gateway.test",
+    async (url, init) => {
+      calls.push(new URL(String(url)).pathname);
+      if (String(url).endsWith("/status")) {
+        assert.equal(init?.body, undefined);
+        return Response.json({
+          available: online,
+          model,
+          message: "체험 기간을 확인해 주세요.",
+        });
+      }
+      return Response.json({ plan, model });
+    },
+  );
+  const memory = new Map<string, string>();
+  const service = new CharacterService(
+    new BrowserCharacterRepository(() => ({
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => {
+        memory.set(key, value);
+      },
+    })),
+    new ExampleCommandInterpreter(ai),
+  );
+  const prompt = "볼만 부드러운 연보라색으로 칠해 줘";
+  const before = service.read();
+  await assert.rejects(service.command(prompt, before.revision), /체험 기간/);
+  assert.deepEqual(service.read(), before);
+  const offlineEdit = await service.command(
+    COMMAND_EXAMPLES[0].text,
+    before.revision,
+  );
+  assert.deepEqual(calls, ["/status"]);
+  online = true;
+  const retried = await service.command(prompt, offlineEdit.revision);
+  assert.deepEqual(calls, ["/status", "/status", "/interpret"]);
+  assert.equal(retried.document.cheekColor, "#aa77cc");
+});
+
+test("disconnecting while checking availability prevents the pending public edit from being sent", async () => {
+  let resolveStatus: ((response: Response) => void) | undefined;
+  let posts = 0;
+  const status = () =>
+    Response.json({ available: true, model, message: "체험 가능" });
+  const ai = new HostedAiConnection(
+    new OpenAiInterpreter(new LocalCommandInterpreter()),
+    "https://gateway.test",
+    async (url) => {
+      if (String(url).endsWith("/status")) {
+        if (resolveStatus) return status();
+        return new Promise<Response>((resolve) => {
+          resolveStatus = resolve;
+        });
+      }
+      posts++;
+      return Response.json({ plan, model });
+    },
+  );
+  const pending = ai.interpret("볼을 연보라색으로", DEFAULT_CHARACTER);
+  while (!resolveStatus) await new Promise((resolve) => setImmediate(resolve));
+  await ai.disconnect();
+  resolveStatus(status());
+  await assert.rejects(pending, /연결이 바뀌었어요/);
+  assert.equal(posts, 0);
 });

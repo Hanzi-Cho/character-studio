@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import { mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { basename } from "node:path";
+import { writeBundleNotices } from "./bundle-notices.mjs";
 const webDemo = process.argv.includes("--web-demo");
 const publicAiConfig = JSON.parse(
   await readFile("public-ai.config.json", "utf8"),
@@ -24,6 +25,7 @@ if (publicAiUrl) {
     throw new Error("Public AI must use HTTPS");
 }
 const output = webDemo ? "dist-web" : "dist";
+const manifests = [];
 await mkdir(output, { recursive: true });
 if (webDemo) {
   const profile = await build({
@@ -41,6 +43,7 @@ if (webDemo) {
     ([, info]) => info.entryPoint === "src/profile/main.ts",
   );
   if (!profileEntry) throw new Error("Profile viewer entry is missing");
+  manifests.push(profile.metafile);
   await writeFile(
     `${output}/profile.html`,
     (await readFile("profile.html", "utf8")).replace(
@@ -53,8 +56,9 @@ const result = await build({
   entryPoints: ["src/main.tsx"],
   bundle: true,
   ...(webDemo
-    ? { outdir: output, entryNames: "app-[hash]", metafile: true }
+    ? { outdir: output, entryNames: "app-[hash]" }
     : { outfile: `${output}/app.js` }),
+  metafile: true,
   format: "esm",
   target: ["es2022"],
   minify: true,
@@ -77,4 +81,5 @@ if (webDemo) {
   await writeFile(`${output}/index.html`, html);
   await writeFile(`${output}/.nojekyll`, "");
 } else await copyFile("index.html", `${output}/index.html`);
+await writeBundleNotices(output, [...manifests, result.metafile]);
 console.log(`Built Character Studio → ${output}`);

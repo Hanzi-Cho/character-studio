@@ -21,16 +21,33 @@ export function Composer({
   const [images, setImages] = useState<ReferenceImage[]>([]);
   const [imageError, setImageError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [retry, setRetry] = useState(false);
+  const submitting = useRef(false);
   const composing = useRef(false);
   const file = useRef<HTMLInputElement>(null);
   const submit = async () => {
-    if ((!text.trim() && !images.length) || busy || disabled || loading) return;
+    if (
+      (!text.trim() && !images.length) ||
+      submitting.current ||
+      busy ||
+      disabled ||
+      loading
+    )
+      return;
     const sent =
       text.trim() ||
       "이 참고 이미지의 특징으로 편집 가능한 단순 3D 기본 모델을 만들어줘.";
-    if (await onSubmit(sent, images)) {
-      setText("");
-      setImages([]);
+    submitting.current = true;
+    try {
+      const applied = await onSubmit(sent, images);
+      setRetry(!applied);
+      if (applied) {
+        // Keep the next draft if the user typed while inference was running.
+        setText((current) => (current === text ? "" : current));
+        setImages([]);
+      }
+    } finally {
+      submitting.current = false;
     }
   };
   return (
@@ -60,6 +77,12 @@ export function Composer({
       {imageError && (
         <p role="alert" className="error">
           {imageError}
+        </p>
+      )}
+      {retry && (
+        <p id="command-recovery" className="command-recovery" role="status">
+          입력과 첨부를 보관했어요. 다시 보내거나 위 추천 예문의 ‘바로 적용’을
+          눌러 보세요.
         </p>
       )}
       <form
@@ -120,12 +143,16 @@ export function Composer({
         </button>
         <textarea
           aria-label="캐릭터 편집 명령"
+          aria-describedby={retry ? "command-recovery" : undefined}
           rows={1}
           maxLength={1000}
           value={text}
           placeholder="어떤 모습으로 바꿔볼까요?"
           disabled={disabled}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setRetry(false);
+          }}
           onCompositionStart={() => (composing.current = true)}
           onCompositionEnd={() => (composing.current = false)}
           onKeyDown={(event) => {
@@ -152,7 +179,7 @@ export function Composer({
         <button
           className="send-button"
           type="submit"
-          aria-label="편집 명령 보내기"
+          aria-label={retry ? "편집 명령 다시 보내기" : "편집 명령 보내기"}
           disabled={
             busy || disabled || loading || (!text.trim() && !images.length)
           }

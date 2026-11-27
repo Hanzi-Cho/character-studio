@@ -427,6 +427,12 @@ a {
 .send-button:disabled {
   background: #d8dcd1;
 }
+.command-recovery {
+  margin: 4px 0 6px;
+  color: #495849;
+  font-size: 12px;
+  line-height: 1.4;
+}
 .composer-note {
   display: flex;
   gap: 7px;

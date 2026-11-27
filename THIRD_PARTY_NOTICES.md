@@ -16,11 +16,19 @@ https://github.com/ashemag/human-atlas, 기준 SHA `1c38bf35c254a891200d3cedecfd
 
 ## 런타임 의존성
 
-React, React DOM, Three.js, Zod와 MCP TypeScript SDK는 package.json/pnpm-lock.yaml에 고정했다. 각 의존성의 원본 LICENSE는 패키지에 포함되어 있으며 esbuild는 보존 대상 legal comment를 출력한다. 배포 패키지를 만들 때 의존성 license notice 수집을 추가해야 한다. 현재는 로컬 개발 실행본이다.
+웹 빌드는 esbuild가 실제 출력에 포함한 패키지를 편집기와 프로필 뷰어 양쪽에서 집계한다. 각 패키지의 라이선스와 고지 원문을 이름·버전과 함께 `dist-web/THIRD_PARTY_NOTICES.txt`에 기록한다. 로컬 편집기 빌드도 같은 형식으로 `dist/THIRD_PARTY_NOTICES.txt`를 생성한다. 버전 변경 시 설치된 패키지에서 다시 수집하며 라이선스 파일이 없거나 비어 있으면 빌드가 실패한다.
+
+2026-11-27 웹 빌드에서 확인한 패키지는 React 19.3.0, React DOM 19.3.0, Scheduler 0.28.0, Three.js 0.186.1, Zod 4.6.5다. [빌드 스크립트](scripts/build.mjs) · [Pages 배포 범위](.github/workflows/pages.yml)
 
 ## 캐릭터
 
 치이카와는 사용자 요청에 따라 코드로 만든 비공식 3D 스터디다. 공식 mesh/texture/이미지 파일을 다운로드·재배포하지 않았다. 공식 제휴나 원작 캐릭터에 대한 권리 보유를 주장하지 않는다. 공개용 최종 서비스 자산과 독자 캐릭터 생성 범위는 별도 결정이다.
+
+| 검토 대상 | 사용 위치 | 공개·출품 검토 상태 (2026-11-27) |
+| --- | --- | --- |
+| 절차적으로 그린 치이카와·우사기 | 편집기의 [기본 모델](src/domain/baseProfile.ts)과 별도 웹 페이지의 [우사기 프로필 모델](src/profile/HanziModel.ts) | 두 화면 모두 웹 빌드에 들어간다. 저장소에서 캐릭터 외형의 공개 이용·출품을 허락한 자료를 확인하지 못했다. 대표 시연에는 자체 제작 또는 허가 범위를 확인한 캐릭터가 필요하다. |
+| 상품 사진에서 얻은 관찰·치수 | [원본 링크·관찰 목록](docs/reference-data/reference-inventory.csv), 윤곽·랜드마크 데이터 | 목록은 모델링 근거로 보관한다. 웹 빌드는 이 자료 폴더를 복사하지 않는다. 출처 URL 자체가 원본 사진 재배포에 관한 권리 근거가 되지는 않는다. |
+| 편집 화면 캡처·제안서 | [제안서 그림과 상태 비교](docs/evidence/proposal-v2/README.md), 저장소의 PDF | 저장소와 제안서에서 공개되는 화면에도 스터디 모델이 보인다. 제출본 검토 시 화면에 등장하는 모델과 참고 이미지의 사용 범위를 함께 확인한다. |
 
 
 ## 이번 연결·기본 모델 확장

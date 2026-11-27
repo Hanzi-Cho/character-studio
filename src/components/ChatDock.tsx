@@ -110,7 +110,7 @@ export function ChatDock({
           : storage === "browser" &&
               __PUBLIC_AI_URL__ &&
               !["api", "chatgpt", "codex", "meta"].includes(chatMode)
-            ? "공용 AI 체험 · 자유 채팅을 보내면 요청과 현재 캐릭터를 Meta로 전송해요."
+            ? "추천 예문은 이 브라우저에서 적용돼요. 공용 AI가 연결되면 자유 채팅과 현재 캐릭터를 Meta로 전송해요."
             : chatMode === "meta"
               ? "추천 예문은 로컬 적용, 자유 채팅과 현재 캐릭터는 Meta로 전송돼요. 이미지는 지원하지 않아요."
               : ["api", "chatgpt", "codex"].includes(chatMode)
